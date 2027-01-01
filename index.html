@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetterExplorer</title>
+    <meta name="description" content="BetterExplorer 是一款面向 Windows 的现代化多标签文件资源管理器：超大目录流畅浏览、压缩包直接编辑、文件预览与索引式搜索。">
+    <link rel="icon" href="assets/logo.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        /* ===== 顶栏 ===== */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: #fff;
+            border-bottom: 1px solid #dfe6e9;
+            z-index: 100;
+        }
+
+        .navbar-inner {
+            max-width: 900px; margin: 0 auto;
+            padding: 12px 20px;
+            display: flex; align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 1.2em; font-weight: bold;
+            color: #2c3e50; text-decoration: none;
+            margin-right: auto;
+            white-space: nowrap;
+        }
+
+        .navbar-links {
+            display: flex; gap: 22px;
+            margin-right: 16px;
+        }
+
+        .navbar-links a {
+            color: #555; text-decoration: none; font-size: 0.95em;
+        }
+        .navbar-links a:hover { color: #2c3e50; }
+
+        /* 搜索框 */
+        .search-box { display: flex; }
+        .search-box input,
+        .search-box button {
+            height: 34px;
+            border: 1px solid #b2bec3;
+            font-size: 0.9em;
+            border-radius: 0;
+            outline: none;
+        }
+        .search-box input {
+            padding: 0 12px; width: 150px;
+            background: #fafafa;
+        }
+        .search-box input:focus { border-color: #2c3e50; background: #fff; }
+        .search-box button {
+            border-left: none;
+            background: #2c3e50; color: #fff;
+            padding: 0 14px; cursor: pointer;
+        }
+        .search-box button:hover { background: #1a252f; }
+
+        /* ===== 主体 ===== */
+        .container {
+            max-width: 900px; margin: 0 auto;
+            padding: 90px 20px 60px;
+        }
+
+        /* ===== 首屏 ===== */
+        .hero {
+            text-align: center;
+            padding-bottom: 36px; margin-bottom: 44px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+        .hero-icon {
+            width: 68px; height: 68px;
+            display: block; margin: 0 auto 14px;
+            transition: transform 0.3s ease;
+        }
+        .hero-icon:hover { transform: scale(1.08); }
+        .hero h1 {
+            font-size: 2.4em;
+            color: #2c3e50;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .hero .slogan {
+            font-size: 1.25em;
+            color: #2c3e50;
+            margin-bottom: 12px;
+        }
+        .hero .desc {
+            max-width: 620px;
+            margin: 0 auto;
+            color: #555;
+            font-size: 0.96em;
+        }
+        .hero-badges {
+            margin-top: 18px;
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+        }
+        .tag {
+            background: #eaf0f4; color: #2c3e50;
+            border: 1px solid #d4dde3;
+            padding: 3px 9px; font-size: 0.8em;
+        }
+        .tag.latest {
+            background: #27ae60; color: #fff;
+            border-color: #27ae60;
+        }
+        .hero-actions {
+            margin-top: 24px;
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 9px 22px;
+            font-size: 0.95em;
+            text-decoration: none;
+            border: 1px solid #2c3e50;
+            background: #2c3e50; color: #fff;
+        }
+        .btn:hover { background: #1a252f; border-color: #1a252f; }
+        .btn.ghost {
+            background: #fff; color: #2c3e50;
+            border-color: #b2bec3;
+        }
+        .btn.ghost:hover { border-color: #2c3e50; background: #fafafa; }
+
+        /* ===== Fluent 光标发光 ===== */
+        .glow {
+            position: relative;
+            --glow-color: rgba(44, 62, 80, 0.08);
+        }
+        .glow::after {
+            content: "";
+            position: absolute; inset: 0;
+            pointer-events: none;
+            background: radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), var(--glow-color), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .glow:hover::after { opacity: 1; }
+        .btn.glow { --glow-color: rgba(255, 255, 255, 0.22); }
+        .btn.ghost.glow { --glow-color: rgba(44, 62, 80, 0.1); }
+
+        /* ===== 通用区块 ===== */
+        section { margin-bottom: 52px; }
+        .section-head {
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+        .section-head h2 {
+            font-size: 1.35em;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        .section-head p {
+            color: #777;
+            font-size: 0.9em;
+        }
+
+        /* ===== 界面预览 ===== */
+        .shot-main {
+            border: 1px solid #dfe6e9;
+            background: #fafafa;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .shot-main:hover {
+            border-color: #b2bec3;
+            box-shadow: 0 10px 26px rgba(44, 62, 80, 0.08);
+        }
+        .shot-main img { display: block; width: 100%; height: auto; }
+        .shot-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .shot-grid figure {
+            position: relative;
+            border: 1px solid #dfe6e9;
+            background: #fafafa;
+            transition: border-color 0.25s ease;
+        }
+        .shot-grid figure:hover { border-color: #2c3e50; }
+        .shot-grid img { display: block; width: 100%; height: auto; }
+        .shot-grid figcaption {
+            padding: 8px 10px;
+            font-size: 0.84em;
+            color: #666;
+            border-top: 1px solid #e5e5e5;
+            background: #fff;
+        }
+        /* 悬停时全屏放大遮罩 */
+        .shot-overlay {
+            position: fixed; inset: 0; z-index: 200;
+            display: flex; align-items: center; justify-content: center;
+            padding: 40px;
+            background: rgba(26, 37, 47, 0.82);
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+        }
+        .shot-grid figure:hover .shot-overlay { opacity: 1; visibility: visible; }
+        .shot-overlay-inner {
+            max-width: 84vw;
+            text-align: center;
+            transform: translateY(12px) scale(0.97);
+            transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.3, 1);
+        }
+        .shot-grid figure:hover .shot-overlay-inner { transform: translateY(0) scale(1); }
+        .shot-overlay img {
+            display: block;
+            width: auto; height: auto;
+            max-width: 84vw; max-height: 72vh;
+            margin: 0 auto;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: #fff;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+        }
+        .shot-overlay p {
+            margin-top: 16px;
+            color: #fff;
+            font-size: 1.05em;
+            letter-spacing: 0.02em;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ===== 功能 ===== */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .feature {
+            border: 1px solid #e5e5e5;
+            padding: 16px 18px;
+            background: #fff;
+            transition: border-color 0.25s ease;
+        }
+        .feature:hover { border-color: #2c3e50; }
+        .feature h3 {
+            font-size: 1em;
+            color: #2c3e50;
+            margin-bottom: 6px;
+        }
+        .feature p {
+            font-size: 0.9em;
+            color: #555;
+        }
+        .feature strong { color: #2c3e50; }
+        .no-result {
+            display: none;
+            color: #999;
+            padding: 16px 0 0;
+            font-size: 0.95em;
+        }
+
+        /* ===== 下载 ===== */
+        .download-box {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 20px;
+            border: 1px solid #d4dde3;
+            background: #f7f9fb;
+            padding: 22px 24px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .download-box:hover {
+            border-color: #b2bec3;
+            box-shadow: 0 8px 22px rgba(44, 62, 80, 0.07);
+        }
+        .download-box h3 {
+            font-size: 1.05em;
+            color: #2c3e50;
+            margin-bottom: 6px;
+        }
+        .download-box p {
+            font-size: 0.9em;
+            color: #666;
+            max-width: 460px;
+        }
+        .download-actions {
+            display: flex; flex-wrap: wrap; gap: 10px;
+        }
+
+        /* ===== 页脚 ===== */
+        footer {
+            text-align: center; color: #888; font-size: 0.85em;
+            margin-top: 50px; padding-top: 18px;
+            border-top: 1px solid #e5e5e5;
+        }
+        footer p { margin-bottom: 8px; }
+        footer .gh-support {
+            color: #888; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        footer .gh-support:hover { color: #2c3e50; }
+        footer .gh-support svg { fill: currentColor; }
+        footer .sep { margin: 0 8px; opacity: 0.5; }
+        footer a.inline { color: #666; text-decoration: none; }
+        footer a.inline:hover { color: #2c3e50; text-decoration: underline; }
+
+        /* 移动端 */
+        @media (max-width: 700px) {
+            .navbar-inner { flex-wrap: wrap; }
+            .navbar-links { order: 3; width: 100%; margin: 10px 0 0; }
+            .search-box input { width: 110px; }
+            .features { grid-template-columns: 1fr; }
+            .shot-grid { grid-template-columns: 1fr; }
+            .download-box { flex-direction: column; align-items: flex-start; }
+            .hero h1 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">BetterExplorer</a>
+            <div class="navbar-links">
+                <a href="index.html">首页</a>
+                <a href="changelog.html">更新日志</a>
+            </div>
+            <form class="search-box" onsubmit="return doSearch(event)">
+                <input type="text" id="searchInput" placeholder="搜索功能...">
+                <button type="submit">搜索</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 首屏 -->
+        <div class="hero">
+            <img class="hero-icon" src="assets/logo.png" alt="BetterExplorer 图标">
+            <h1>BetterExplorer</h1>
+            <p class="slogan">也许文件资源管理器，本该如此。</p>
+            <p class="desc">一款面向 Windows 的现代化多标签文件资源管理器。保留经典操作习惯，同时更清爽、更轻快：超大目录流畅浏览、压缩包直接编辑、文件预览与索引式搜索。</p>
+            <div class="hero-badges">
+                <span class="tag latest">v0.2.0</span>
+                <span class="tag">Windows 10 / 11</span>
+                <span class="tag">开源</span>
+            </div>
+            <div class="hero-actions">
+                <a class="btn glow" href="https://gitee.com/drm_chaser/BetterExplorer/releases/download/v0.2.0/BetterExplorerSetup.exe" target="_blank" rel="noopener">下载安装包</a>
+                <a class="btn ghost glow" href="https://gitee.com/drm_chaser/BetterExplorer/releases" target="_blank" rel="noopener">Gitee发布页</a>
+                <a class="btn ghost glow" href="changelog.html">更新日志</a>
+            </div>
+        </div>
+
+        <!-- 界面预览 -->
+        <section id="preview">
+            <div class="section-head">
+                <h2>界面预览</h2>
+                <p>熟悉的资源管理器布局，更清爽的界面与更顺手的细节。</p>
+            </div>
+            <div class="shot-main glow">
+                <img src="assets/01_overview.png" alt="BetterExplorer 主界面">
+            </div>
+            <div class="shot-grid">
+                <figure class="glow">
+                    <img src="assets/05_archive_sync_panel.png" alt="压缩包待同步面板">
+                    <figcaption>压缩包编辑：修改先暂存，可逐条撤销或一键同步</figcaption>
+                    <div class="shot-overlay">
+                        <div class="shot-overlay-inner">
+                            <img src="assets/05_archive_sync_panel.png" alt="压缩包待同步面板">
+                            <p>压缩包编辑：修改先暂存，可逐条撤销或一键同步</p>
+                        </div>
+                    </div>
+                </figure>
+                <figure class="glow">
+                    <img src="assets/09_preview_text.png" alt="文本文件预览">
+                    <figcaption>文件预览：双击空格直接预览，自动识别编码</figcaption>
+                    <div class="shot-overlay">
+                        <div class="shot-overlay-inner">
+                            <img src="assets/09_preview_text.png" alt="文本文件预览">
+                            <p>文件预览：双击空格直接预览，自动识别编码</p>
+                        </div>
+                    </div>
+                </figure>
+                <figure class="glow">
+                    <img src="assets/13_search_results.png" alt="索引式搜索结果">
+                    <figcaption>索引式搜索：按名称秒搜，支持类型与日期筛选</figcaption>
+                    <div class="shot-overlay">
+                        <div class="shot-overlay-inner">
+                            <img src="assets/13_search_results.png" alt="索引式搜索结果">
+                            <p>索引式搜索：按名称秒搜，支持类型与日期筛选</p>
+                        </div>
+                    </div>
+                </figure>
+            </div>
+        </section>
+
+        <!-- 主要功能 -->
+        <section id="features">
+            <div class="section-head">
+                <h2>主要功能</h2>
+                <p>把每天都会用到的操作，做得更顺手一点。</p>
+            </div>
+            <div class="features" id="featureList">
+                <div class="feature search-item glow">
+                    <h3>多标签页</h3>
+                    <p>像浏览器一样管理文件夹，可随时新建、切换、关闭标签页，下次启动自动恢复上次的标签。</p>
+                </div>
+                <div class="feature search-item glow">
+                    <h3>超大目录流畅浏览</h3>
+                    <p>上万个文件的文件夹依然流畅滚动、排序与分组，查看大量文件不再卡顿。</p>
+                </div>
+                <div class="feature search-item glow">
+                    <h3>压缩包直接编辑</h3>
+                    <p>双击 zip、tar、tar.gz 等压缩包即可像文件夹一样浏览。修改会先汇总为待同步操作，可逐条撤销、一键放弃，确认后再同步回原压缩包。</p>
+                </div>
+                <div class="feature search-item glow">
+                    <h3>清晰的复制与移动进度</h3>
+                    <p>复制、移动、删除等耗时操作显示速度、剩余时间与当前文件，可展开查看详细进度。</p>
+                </div>
+                <div class="feature search-item glow">
+                    <h3>文件预览</h3>
+                    <p>不离开窗口，选中文件按两下空格直接预览图片、视频与纯文本。文本自动识别 UTF-8 / GBK 编码，带行号与自动换行。</p>
+                </div>
+                <div class="feature search-item glow">
+                    <h3>简洁的右键菜单</h3>
+                    <p>只保留打开、打开方式、属性、快捷方式、复制路径、显示所在位置等常用命令，不堆无用项。</p>
+                </div>
+                <div class="feature search-item glow">
+                    <h3>属性与文件夹内容分析</h3>
+                    <p>查看大小、占用空间、所有者、文件哈希与媒体信息；文件夹还能分析内容构成，一眼看出哪个文件最占空间。</p>
+                </div>
+                <div class="feature search-item glow">
+                    <h3>索引式搜索</h3>
+                    <p>自动建立搜索索引，重复搜索更快；支持按文件类型、大小、修改日期等条件筛选结果。</p>
+                </div>
+            </div>
+            <div id="noResult" class="no-result">没有找到相关功能，换个关键词试试吧。</div>
+        </section>
+
+        <!-- 下载 -->
+        <section id="download">
+            <div class="section-head">
+                <h2>下载</h2>
+                <p>Windows 10 / 11 均可使用，程序已内置运行环境，无需另外安装 Python。</p>
+            </div>
+            <div class="download-box glow">
+                <div>
+                    <h3>BetterExplorer v0.2.0</h3>
+                    <p>新增全新设置界面、缩略图缓存，搜索速度与安全度全面提升。安装版与便携压缩包任选，建议从发布页获取最新版本。</p>
+                </div>
+                <div class="download-actions">
+                    <a class="btn glow" href="https://gitee.com/drm_chaser/BetterExplorer/releases/download/v0.2.0/BetterExplorerSetup.exe" target="_blank" rel="noopener">下载安装包</a>
+                    <a class="btn ghost glow" href="https://gitee.com/drm_chaser/BetterExplorer/releases/download/v0.2.0/BetterExplorer-v0.2.0-win-x64.zip" target="_blank" rel="noopener">下载便携包</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>© 2026 D_chaser · Built with HTML &amp; CSS &amp; JavaScript</p>
+        <p>
+            <a class="gh-support" href="https://pages.github.com/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+                </svg>
+                Hosted on GitHub Pages
+            </a>
+            <span class="sep">·</span>
+            使用 <a class="inline" href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> 部署
+        </p>
+    </footer>
+
+    <script>
+        const featureItems = document.querySelectorAll('#featureList .search-item');
+        const noResult = document.getElementById('noResult');
+
+        function restoreAll() {
+            featureItems.forEach(item => item.style.display = '');
+            noResult.style.display = 'none';
+        }
+
+        function doSearch(e) {
+            e.preventDefault();
+            const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            if (!kw) {
+                restoreAll();
+                return;
+            }
+
+            let hit = 0;
+            featureItems.forEach(item => {
+                const matched = item.textContent.toLowerCase().includes(kw);
+                item.style.display = matched ? '' : 'none';
+                if (matched) hit++;
+            });
+
+            noResult.style.display = hit ? 'none' : 'block';
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function () {
+            if (this.value.trim() === '') restoreAll();
+        });
+
+        // Fluent 光标发光：发光中心跟随鼠标移动
+        document.querySelectorAll('.glow').forEach(el => {
+            el.addEventListener('mousemove', e => {
+                const rect = el.getBoundingClientRect();
+                el.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                el.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+            });
+        });
+    </script>
+</body>
+</html>

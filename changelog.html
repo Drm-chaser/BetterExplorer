@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>更新日志 · BetterExplorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        /* ===== 顶栏 ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-bottom: 1px solid #dfe6e9;
+            z-index: 100;
+        }
+
+        .navbar-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            text-decoration: none;
+            margin-right: auto;
+            white-space: nowrap;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 22px;
+            margin-right: 16px;
+        }
+
+        .navbar-links a {
+            color: #555;
+            text-decoration: none;
+            font-size: 0.95em;
+        }
+
+        .navbar-links a:hover {
+            color: #2c3e50;
+        }
+
+        /* 搜索框 */
+        .search-box {
+            display: flex;
+        }
+
+        .search-box input,
+        .search-box button {
+            height: 34px;
+            border: 1px solid #b2bec3;
+            font-size: 0.9em;
+            border-radius: 0;
+            outline: none;
+        }
+
+        .search-box input {
+            padding: 0 12px;
+            width: 150px;
+            background: #fafafa;
+        }
+
+        .search-box input:focus {
+            border-color: #2c3e50;
+            background: #fff;
+        }
+
+        .search-box button {
+            border-left: none;
+            background: #2c3e50;
+            color: #fff;
+            padding: 0 14px;
+            cursor: pointer;
+        }
+
+        .search-box button:hover {
+            background: #1a252f;
+        }
+
+        /* ===== 主体 ===== */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 90px 20px 60px;
+        }
+
+        .page-head {
+            text-align: center;
+            padding-bottom: 24px;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .page-head h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+        }
+
+        /* ===== 时间轴 ===== */
+        .timeline {
+            position: relative;
+            padding-left: 24px;
+        }
+
+        /* 竖向线 */
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 6px;
+            bottom: 6px;
+            width: 0;
+            border-left: 1px solid #dfe6e9;
+        }
+
+        .tl-item {
+            position: relative;
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 28px;
+            padding-bottom: 34px;
+        }
+
+        /* 节点小方块 */
+        .tl-item::before {
+            content: "";
+            position: absolute;
+            left: -24px;
+            top: 7px;
+            width: 11px;
+            height: 11px;
+            background: #2c3e50;
+        }
+
+        .tl-item.latest::before {
+            background: #27ae60;
+        }
+
+        /* 左侧元信息 */
+        .tl-meta {
+            padding-top: 0;
+        }
+
+        .tl-date {
+            font-size: 1.15em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .tl-item.latest .tl-date {
+            color: #27ae60;
+        }
+
+        .tl-badges {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tl-tag {
+            background: #eaf0f4;
+            color: #2c3e50;
+            border: 1px solid #d4dde3;
+            padding: 3px 9px;
+            font-size: 0.8em;
+        }
+
+        .tl-tag.latest {
+            background: #27ae60;
+            color: #fff;
+            border-color: #27ae60;
+        }
+
+        /* 右侧内容 */
+        .tl-content {
+            min-width: 0;
+        }
+
+        .tl-group {
+            margin-bottom: 16px;
+        }
+
+        .tl-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .tl-group h4 {
+            font-size: 1em;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .tl-group ul {
+            list-style: none;
+        }
+
+        .tl-group li {
+            position: relative;
+            padding-left: 26px;
+            margin-bottom: 7px;
+            color: #444;
+            font-size: 0.95em;
+        }
+
+        .tl-group li::before {
+            content: "•";
+            position: absolute;
+            left: 2px;
+            color: #95a5a6;
+        }
+
+        .tl-group li.add::before {
+            content: "＋";
+            color: #27ae60;
+        }
+
+        .tl-group li.fix::before {
+            content: "✕";
+            color: #e74c3c;
+        }
+
+        .tl-group li.change::before {
+            content: "～";
+            color: #e67e22;
+        }
+
+        .tl-group li.optimize::before {
+            content: "↑";
+            color: #3498db;
+        }
+
+        /* 独立时间节点（如节日问候），不带版本与分组 */
+        .tl-note {
+            border: 1px solid #d4dde3;
+            background: #f7f9fb;
+            padding: 12px 16px;
+            color: #2c3e50;
+            font-size: 1.05em;
+            letter-spacing: 0.02em;
+        }
+
+        .tl-note mark {
+            background: #fff3cd;
+            color: inherit;
+            padding: 0 1px;
+        }
+
+        /* 搜索无结果 */
+        .no-result {
+            display: none;
+            color: #999;
+            padding: 20px 0;
+            font-size: 0.95em;
+        }
+
+        /* 搜索命中高亮 */
+        .tl-group li mark {
+            background: #fff3cd;
+            color: inherit;
+            padding: 0 1px;
+        }
+
+        /* 搜索结果条目上附带的版本标签 */
+        .hit-ver {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 1px 7px;
+            font-size: 0.78em;
+            background: #eaf0f4;
+            border: 1px solid #d4dde3;
+            color: #2c3e50;
+            vertical-align: 1px;
+        }
+
+        /* ===== 页脚 ===== */
+        footer {
+            text-align: center;
+            color: #888;
+            font-size: 0.85em;
+            margin-top: 50px;
+            padding-top: 18px;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        footer p {
+            margin-bottom: 8px;
+        }
+
+        footer .gh-support {
+            color: #888;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        footer .gh-support:hover {
+            color: #2c3e50;
+        }
+
+        footer .gh-support svg {
+            fill: currentColor;
+        }
+
+        footer .sep {
+            margin: 0 8px;
+            opacity: 0.5;
+        }
+
+        footer a.inline {
+            color: #666;
+            text-decoration: none;
+        }
+
+        footer a.inline:hover {
+            color: #2c3e50;
+            text-decoration: underline;
+        }
+
+        /* 移动端 */
+        @media (max-width: 700px) {
+            .navbar-inner {
+                flex-wrap: wrap;
+            }
+
+            .navbar-links {
+                order: 3;
+                width: 100%;
+                margin: 10px 0 0;
+            }
+
+            .search-box input {
+                width: 110px;
+            }
+
+            .tl-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">BetterExplorer</a>
+            <div class="navbar-links">
+                <a href="index.html">首页</a>
+                <a href="changelog.html">更新日志</a>
+            </div>
+            <form class="search-box" onsubmit="return doSearch(event)">
+                <input type="text" id="searchInput" placeholder="搜索更新内容...">
+                <button type="submit">搜索</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-head">
+            <h1>更新日志</h1>
+            <p>记录项目的每一次变化。</p>
+        </div>
+
+        <section id="changelog">
+            <div class="timeline" id="timelineList">
+
+
+                <!-- 标准节日节点示例：
+                <div class="tl-item latest milestone search-item">
+                    <div class="tl-meta">
+                        <div class="tl-date">2027-01-01</div>
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-note">元旦快乐</div>
+                    </div>
+                </div>                
+-->
+
+
+                <!-- 标准版本更新节点示例：
+
+
+                <div class="tl-item search-item">
+                    <div class="tl-meta">
+                        <div class="tl-date">2026-12-10</div>
+                        <div class="tl-badges">
+                            <span class="tl-tag">v3.4.36</span>
+                            <span class="tl-tag">TRAE</span>
+                        </div>
+                    </div>
+                    <div class="tl-content">
+
+                        <div class="tl-group">
+                            <h4>新增功能</h4>
+                            <ul>
+                                <li class="add">支持自定义快捷键绑定</li>
+                                <li class="add">设置页增加深色模式开关</li>
+                            </ul>
+                        </div>
+
+                        <div class="tl-group">
+                            <h4>问题修复</h4>
+                            <ul>
+                                <li class="fix">修复</li>
+                                <li class="change">调整</li>
+                                <li class="optimize">优化</li>
+                            </ul>
+                        </div>
+                        
+                    </div>
+                </div>
+
+
+-->
+
+                <div class="tl-item latest milestone search-item">
+                    <div class="tl-meta">
+                        <div class="tl-date">2027-01-01</div>
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-note">元旦快乐！</div>
+                    </div>
+                </div>
+
+
+
+                <div class="tl-item search-item">
+                    <div class="tl-meta">
+                        <div class="tl-date">2026-12-31</div>
+                        <div class="tl-badges">
+                            <span class="tl-tag">v0.2.0</span>
+                            <span class="tl-tag">BetterExp</span>
+                        </div>
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-group">
+                            <h4>新增内容</h4>
+                            <ul>
+                                <li class="add">新增全新设置界面，右键点击窗口标题栏即可打开</li>
+                                <li class="add">文件缩略图以及对应缓存功能正式加入</li>
+                                <li class="add">新增文件 USN 增量索引，现可在设置中启用并更改增量时机</li>
+                            </ul>
+                        </div>
+
+                        <div class="tl-group">
+                            <h4>修改内容</h4>
+                            <ul>
+                                <li class="change">搜索文件时，路径现在会显示为搜索的描述信息</li>
+                            </ul>
+                        </div>
+
+                        <div class="tl-group">
+                            <h4>体验优化</h4>
+                            <ul>
+                                <li class="optimize">进一步提升索引搜索的速度，以及使用安全性</li>
+                            </ul>
+                        </div>
+
+                        <div class="tl-group">
+                            <h4>问题修复</h4>
+                            <ul>
+                                <li class="fix">修复切换标签页后，滚动位置会重置的问题</li>
+                                <li class="fix">修复文件索引缓存因为提权错误导致的无法使用 MFT + USN 搜索的问题</li>
+                                <li class="fix">修复文件索引缓存更新时机不正确以及会丢失的问题</li>
+                                <li class="fix">修复长路径拼接的处理错误问题</li>
+                                <li class="fix">修复面包屑导航路径输入框聚焦后，点击文件区域无法取消聚焦的问题</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="tl-item search-item">
+                    <div class="tl-meta">
+                        <div class="tl-date">2026-12-29</div>
+                        <div class="tl-badges">
+                            <span class="tl-tag">v0.1.3</span>
+                            <span class="tl-tag">BetterExp</span>
+                        </div>
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-group">
+                            <h4>更新内容</h4>
+                            <ul>
+                                <li class="add">新增了文件夹和媒体文件的缩略图预览功能，现在将视图切换为网格视图即可看到新的文件所类图</li>
+                                <p style="font-size: 14px;">
+                                    <em>此版本中缩略图暂时使用内存存储，此功能目前不稳定，但在下个版本中我们将会使用稳定的文件缓存的方式来缓存文件缩略图</em></p>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tl-item search-item">
+                    <div class="tl-meta">
+                        <div class="tl-date">2026-12-27</div>
+                        <div class="tl-badges">
+                            <span class="tl-tag">v0.1.2</span>
+                            <span class="tl-tag">BetterExp</span>
+                        </div>
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-group">
+                            <h4>新增功能</h4>
+                            <ul>
+                                <li class="add">新增垂直标签页功能，右键点击窗口标题栏即可自由切换水平/垂直标签页</li>
+                            </ul>
+                        </div>
+
+                        <div class="tl-group">
+                            <h4>体验优化</h4>
+                            <ul>
+                                <li class="optimize">将此电脑界面的排序和普通文件夹排序独立开来，现在此电脑界面的排序增加了按照盘符、磁盘名称、可用空间等针对于此电脑界面的排序功能
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="tl-group">
+                            <h4>问题修复</h4>
+                            <ul>
+                                <li class="fix">修复此电脑界面中，磁盘排序不正确的问题</li>
+                                <li class="fix">修复此电脑界面中，列表视图中部分磁盘信息不可用显示为“--”的问题</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tl-item search-item">
+                    <div class="tl-meta">
+                        <div class="tl-date">2026-12-26</div>
+                        <div class="tl-badges">
+                            <span class="tl-tag">v0.1.1</span>
+                            <span class="tl-tag">BetterExp</span>
+                        </div>
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-group">
+                            <h4>更新内容</h4>
+                            <ul>
+                                <li class="add">正式加入自动更新功能</li>
+                            </ul>
+
+                            <h4>问题修复</h4>
+                            <ul>
+                                <li class="fix">修复了右键应用空白处会出现Webview自带右键菜单的问题</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="tl-item milestone search-item">
+                    <div class="tl-meta">
+                        <div class="tl-date">2026-12-25</div>
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-note">圣诞快乐！</div>
+                    </div>
+                </div>
+
+
+
+                <div class="tl-item search-item">
+                    <div class="tl-meta">
+                        <div class="tl-date">2026-12-25</div>
+                        <div class="tl-badges">
+                            <span class="tl-tag">v0.1.0</span>
+                            <span class="tl-tag">BetterExp</span>
+                        </div>
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-group">
+                            <h4>正式上线</h4>
+                            <ul>
+                                <li class="add">BetterExplorer 正式上线，并开源开放下载</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+            <div id="noResult" class="no-result">没有找到相关版本，换个关键词试试吧。</div>
+        </section>
+    </div>
+
+    <footer>
+        <p>© 2026 D_chaser · Built with HTML &amp; CSS &amp; JavaScript</p>
+        <p>
+            <a class="gh-support" href="https://pages.github.com/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                    <path
+                        d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                </svg>
+                Hosted on GitHub Pages
+            </a>
+            <span class="sep">·</span>
+            使用 <a class="inline" href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> 部署
+        </p>
+    </footer>
+
+    <script>
+        // 为每个条目缓存原始 HTML（用于搜索时还原）
+        document.querySelectorAll('#timelineList .search-item .tl-group li, #timelineList .search-item .tl-note').forEach(li => {
+            li.dataset.rawHtml = li.innerHTML;
+        });
+
+        function clearHighlight() {
+            document.querySelectorAll('#timelineList .search-item .tl-group li, #timelineList .search-item .tl-note').forEach(li => {
+                li.innerHTML = li.dataset.rawHtml;
+                li.style.display = '';
+                li.querySelectorAll('.hit-ver').forEach(s => s.remove());
+            });
+            // 恢复所有分组、版本块显示
+            document.querySelectorAll('#timelineList .search-item').forEach(it => it.style.display = '');
+            document.querySelectorAll('#timelineList .tl-group').forEach(g => g.style.display = '');
+            document.querySelectorAll('#timelineList .tl-group h4').forEach(h => h.style.display = '');
+        }
+
+        function escapeReg(s) {
+            return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function doSearch(e) {
+            e.preventDefault();
+            const input = document.getElementById('searchInput');
+            const kw = input.value.trim();
+            const kwLow = kw.toLowerCase();
+            const noResult = document.getElementById('noResult');
+
+            clearHighlight();
+
+            // 空关键词：显示完整时间轴
+            if (!kw) {
+                noResult.style.display = 'none';
+                return;
+            }
+
+            const items = document.querySelectorAll('#timelineList .search-item');
+            let totalHit = 0;
+
+            items.forEach(item => {
+                // 版本号（取第一个 tl-tag，如 v3.4.38）
+                const verTag = item.querySelector('.tl-meta .tl-tag');
+                const ver = verTag ? verTag.textContent.trim() : '';
+
+                let itemHit = 0;
+                const groups = item.querySelectorAll('.tl-content .tl-group');
+
+                groups.forEach(group => {
+                    let groupHit = 0;
+                    const lis = group.querySelectorAll('ul li');
+                    lis.forEach(li => {
+                        // 只匹配“更新内容文字”，不含日期/版本号
+                        const text = li.textContent;
+                        const idx = text.toLowerCase().indexOf(kwLow);
+                        if (idx >= 0) {
+                            // 命中：高亮关键词并附带版本号
+                            const re = new RegExp('(' + escapeReg(kw) + ')', 'gi');
+                            li.innerHTML = '<span class="hit-ver">' + ver + '</span>'
+                                + li.dataset.rawHtml.replace(re, '<mark>$1</mark>');
+                            li.style.display = '';
+                            groupHit++;
+                        } else {
+                            li.style.display = 'none';
+                        }
+                    });
+                    // 分组标题：有命中条目才显示
+                    const h4 = group.querySelector('h4');
+                    if (h4) h4.style.display = groupHit ? '' : 'none';
+                    group.style.display = groupHit ? '' : 'none';
+                    itemHit += groupHit;
+                });
+
+                // 独立时间节点：直接匹配节点文字
+                const note = item.querySelector('.tl-note');
+                if (note) {
+                    const text = note.textContent;
+                    if (text.toLowerCase().indexOf(kwLow) >= 0) {
+                        const re = new RegExp('(' + escapeReg(kw) + ')', 'gi');
+                        note.innerHTML = note.dataset.rawHtml.replace(re, '<mark>$1</mark>');
+                        note.style.display = '';
+                        itemHit++;
+                    } else {
+                        note.style.display = 'none';
+                    }
+                }
+
+                // 版本块：有命中条目才显示
+                item.style.display = itemHit ? '' : 'none';
+                totalHit += itemHit;
+            });
+
+            noResult.style.display = totalHit ? 'none' : 'block';
+        }
+
+        // 输入清空时实时恢复完整列表
+        document.getElementById('searchInput').addEventListener('input', function () {
+            if (this.value.trim() === '') {
+                clearHighlight();
+                document.getElementById('noResult').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>
